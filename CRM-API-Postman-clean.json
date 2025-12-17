@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "CRM API - Minimal",
+    "_postman_id": "crm-api-minimal-0001",
+    "description": "Minimal Postman collection with essential test requests for CRM API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"test+postman@example.com\",\n  \"password\": \"Password123!\",\n  \"name\": \"Postman Test\",\n  \"role\": \"ADMIN\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/register" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });",
+              "var json = pm.response.json();",
+              "if (json.token) pm.environment.set('token', json.token);",
+              "if (json.id) pm.environment.set('userId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"test+postman@example.com\",\n  \"password\": \"Password123!\"\n}" },
+        "url": { "raw": "{{baseUrl}}/auth/login" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "if (json.token) pm.environment.set('token', json.token);",
+              "if (json.id) pm.environment.set('userId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Customer from Postman\",\n  \"email\": \"cust+postman@example.com\",\n  \"phone\": \"+10000000000\"\n}" },
+        "url": { "raw": "{{baseUrl}}/customer" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });",
+              "var json = pm.response.json();",
+              "if (json.id) pm.environment.set('customerId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer - List",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": { "raw": "{{baseUrl}}/customer" } }
+    },
+    {
+      "name": "Teacher - Create",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Teacher Postman\",\n  \"subject\": \"Math\",\n  \"userId\": \"{{userId}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/teacher" }
+      },
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });", "var json = pm.response.json(); if(json.id) pm.environment.set('teacherId', json.id);" ], "type": "text/javascript" } } ]
+    },
+    {
+      "name": "Student - Create",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Student Postman\",\n  \"grade\": \"A\",\n  \"userId\": \"{{userId}}\",\n  \"teacherId\": \"{{teacherId}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/student" }
+      },
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.test('Status 200 or 201', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });", "var json = pm.response.json(); if(json.id) pm.environment.set('studentId', json.id);" ], "type": "text/javascript" } } ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "customerId", "value": "" },
+    { "key": "teacherId", "value": "" },
+    { "key": "studentId", "value": "" }
+  ]
+}
